@@ -92,7 +92,7 @@ let adresses = [
 	}
 ];
 
-let pointsrelay = [
+let pointsrelais = [
 	{GPS:[47.712719,-2.220979],adresse:"1 rue mgr trégaro 56220 PEILLAC",nom:"PEILLAC - Parking"},
 	{GPS:[47.738345,-2.212302],adresse:"rue de l'oust 56200 LES FOUGERÊTS",nom:"LES FOUGERETS - Mag 56"},
 	{GPS:[47.683964,-2.214337],adresse:"place de l' Eglise - Parking de la chataigneraie 56220 SAINT-JACUT-LES-PINS",nom:"SAINT JACUT LES PINS - Parking"},

@@ -3,8 +3,8 @@
 document.getElementById("map").style.height = (window.innerHeight + "px");
 
 //LEAFLET CONFIGURATION - init
-//var map = L.map('map').setView([47.68122,-2.20396], 13);
-var map = L.map('map').setView([47.67348,-2.30558], 13);
+//var map = L.map('map').setView([47.67348,-2.30558], 13);
+
 
 //LEAFLET CONFIGURATION - overlay + layers (OpenStreetMap + google + IGN.fr)
 var osm =		   L.tileLayer("http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"),
@@ -24,15 +24,14 @@ var baseMaps = {
 var overlays =  {//add any overlays here
 
 	};
+	
+	var my_overlays = {};
 
-L.control.layers(baseMaps,overlays, {position: 'bottomleft'}).addTo(map);
 
 //LEAFLET CONFIGURATION - default overlay
-osm.addTo(map);
+//osm.addTo(map);
 
-//cleaning leaflet by removing that cringy flag
-let flag = document.getElementsByTagName("A")[3];
-flag.removeChild(flag.firstChild);
+
 
 
 var RelayIconObject = L.Icon.extend({
@@ -68,7 +67,11 @@ L.icon = function (options) {
 
 let dayofweek = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 
+let ressourceriesgroup = L.layerGroup();
 for( let ressourcerie of adresses){
+	
+	my_overlays["Ressourceries"] = ressourceriesgroup;
+	
 	if(ressourcerie.disabled)
 		continue
 	let label = "";
@@ -110,38 +113,36 @@ for( let ressourcerie of adresses){
 
 	L.marker(
 		[ressourcerie.GPS[0],ressourcerie.GPS[1]],
-		{icon: thisIcon}).bindPopup(label, { maxWidth: 9999, maxHeight: 9999}).addTo(map);
+		{icon: thisIcon}).bindPopup(label, { maxWidth: 9999, maxHeight: 9999}).addTo(ressourceriesgroup);
 }
+	let relaisgroup = L.layerGroup();
+for( let pointrelais of pointsrelais){
+	
 
-for( let pointrelay of pointsrelay){
-	if(pointrelay.disabled)
+	my_overlays["Point Relais"] = relaisgroup;
+	
+	if(pointrelais.disabled)
 		continue
 	let label = "";
-	if(pointrelay.nom)
-		label += "<b>" + pointrelay.nom+"</b><br />";
-	if(pointrelay.adresse)
-		label += "📌" + pointrelay.adresse+"<br />";
+	if(pointrelais.nom)
+		label += "<b>" + pointrelais.nom+"</b><br />";
+	if(pointrelais.adresse)
+		label += "📌" + pointrelais.adresse+"<br />";
+	label += "<a href=\"https://siroco.lerelais.org/index.php?do=pointsdecollecte/maplci&action=getPaLci\">Carte des points Le Relais</a><br />";
+	label += "<a href=\"https://www.lerelais.org/\">Site internet Le Relais</a>";
 	
 	let thisIcon = RelayIcon;
 
 	L.marker(
-		[pointrelay.GPS[0],pointrelay.GPS[1]],
-		{icon: thisIcon}).bindPopup(label, { maxWidth: 9999, maxHeight: 9999}).addTo(map);
+		[pointrelais.GPS[0],pointrelais.GPS[1]],
+		{icon: thisIcon}).bindPopup(label, { maxWidth: 9999, maxHeight: 9999}).addTo(relaisgroup);
 }
 
+var map = L.map('map', {
+	center: [47.67348, -2.30558],
+	zoom: 13,
+	layers: [osm, ressourceriesgroup]
+});
 
-function showDivisionGeometryWithText(data, text, lineColor)
-{
-	let divisionPolygon =  swapPairsOfArray(data.features[0].geometry.coordinates[0][0]);
-	let divisionName = text + ' : ' + data.features[0].properties.section + ' ' + data.features[0].properties.numero;
-	let boundingBox = L.polygon(divisionPolygon,{color: lineColor, fillColor: 'white', fillOpacity: 0.0}).addTo(map).bindPopup(divisionName);
-}
-
-//the API gives coordinates in a a/b format and leaflet requires a b/a format. IDK which one is wrong and it doesn't matter.
-function swapPairsOfArray(data)
-{
-	let result = [];
-	for(let pair of data)
-		result.push([pair[1],pair[0]]);
-	return result;
-}
+L.control.layers(baseMaps,overlays, {position: 'bottomleft'}).addTo(map);
+var layerControl = L.control.layers(null, my_overlays).addTo(map);
